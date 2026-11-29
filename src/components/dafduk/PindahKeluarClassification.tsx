@@ -11,36 +11,26 @@ const classifications = [
     key: "dalam-desa-kelurahan",
     icon: "person_pin_circle",
     title: "Dalam Satu Desa / Kelurahan",
-    description:
-      "Perpindahan alamat antar RT/RW dalam satu desa atau kelurahan yang sama. Tidak memerlukan penerbitan SKPWNI, cukup pembaruan elemen KK.",
   },
   {
     key: "antar-desa-kelurahan",
     icon: "alt_route",
     title: "Antar Desa / Kelurahan",
-    description:
-      "Perpindahan penduduk dari satu desa/kelurahan ke desa/kelurahan lain yang masih dalam lingkup satu kecamatan yang sama.",
   },
   {
     key: "antar-kecamatan",
     icon: "location_city",
     title: "Antar Kecamatan",
-    description:
-      "Perpindahan domisili dari satu kecamatan ke kecamatan lain di wilayah kabupaten/kota yang sama.",
   },
   {
     key: "antar-kabupaten-kota",
     icon: "location_on",
     title: "Antar Kabupaten / Kota",
-    description:
-      "Perpindahan domisili antar kabupaten atau kota yang masih berada dalam satu wilayah provinsi yang sama.",
   },
   {
     key: "antar-provinsi",
     icon: "public",
     title: "Antar Provinsi",
-    description:
-      "Perpindahan penduduk lintas batas provinsi di seluruh wilayah NKRI. Memerlukan penyesuaian database kependudukan nasional.",
   },
 ];
 
@@ -61,10 +51,9 @@ export default function PindahKeluarClassification() {
         icon="holiday_village"
         pill="Klasifikasi Perpindahan Penduduk"
         title="Pilih Klasifikasi Pindah"
-        description="Tentukan cakupan wilayah tujuan perpindahan penduduk untuk menentukan persyaratan berkas, formulir, dan alur penerbitan SKPWNI di SIAK Terpusat."
       />
 
-      <div className="mx-auto mb-8 flex w-full max-w-[900px] flex-col gap-2.5" aria-label="Pilihan klasifikasi perpindahan">
+      <div className="mx-auto mb-8 flex w-full max-w-[720px] flex-col gap-2.5" aria-label="Pilihan klasifikasi perpindahan">
         {classifications.map((item) => (
           <button
             key={item.key}
@@ -78,7 +67,6 @@ export default function PindahKeluarClassification() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-bold text-[#191c1e]">{item.title}</span>
-              <span className="block text-[11px] leading-relaxed text-[#424752]">{item.description}</span>
             </span>
             <Icon
               name="arrow_forward"

@@ -176,19 +176,6 @@ export default function Sidebar({ drawer = false, onNavigate, isAdmin = false, i
         )}
       </div>
 
-      {/* Operator profile */}
-      <div className="border-t border-slate-100 bg-slate-50/50 p-4">
-        <div className="flex items-center gap-3 rounded-lg border border-slate-200/80 bg-white p-2 shadow-sm">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#003F87] text-white">
-            <Icon name="person" className="text-[18px]" />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-xs font-semibold text-slate-800">Operator Pusat</span>
-            <span className="truncate text-[11px] leading-tight text-slate-500">Admin Access</span>
-          </div>
-          <Icon name="verified_user" className="flex-shrink-0 text-[18px] text-[#006A6A]" />
-        </div>
-      </div>
     </aside>
   );
 }

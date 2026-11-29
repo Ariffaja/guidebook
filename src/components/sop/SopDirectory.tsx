@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { archiveSopCase, deleteArchivedSopCase, restoreSopCase } from "@/app/sop-management/actions";
 import Icon from "@/components/ui/Icon";
@@ -21,14 +21,14 @@ import {
 import { sopCategories, type SopCase, type SopCategory } from "./sopTypes";
 import { renderSopTemplate } from "./sopDeadline";
 
-type ToastState = { id: number; icon: string; message: ReactNode };
+type ToastState = { id: number; icon: string; message: ReactNode; position?: "top-center" | "bottom-right" };
 type ArchiveAction = "archive" | "restore" | "delete";
 
 /** Lebar layar (px) mulai dari mana daftar dan detail tampil berdampingan (breakpoint xl). */
 const SPLIT_LAYOUT_MIN_WIDTH = 1280;
 const CASES_PER_PAGE = 5;
 
-export default function SopDirectory({ cases, holidays, completeYears, allowedCategories = ["dafduk", "capil"], canManage = false, showArchived = false, status }: { cases: SopCase[]; holidays: string[]; completeYears: number[]; allowedCategories?: SopCategory[]; canManage?: boolean; showArchived?: boolean; status?: string }) {
+export default function SopDirectory({ cases, holidays, completeYears, allowedCategories = ["dafduk", "capil"], canManage = false, showArchived = false, status, noticeId }: { cases: SopCase[]; holidays: string[]; completeYears: number[]; allowedCategories?: SopCategory[]; canManage?: boolean; showArchived?: boolean; status?: string; noticeId?: string }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
@@ -75,6 +75,11 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
   };
   const statusMessage = statusMessages[status ?? ""];
 
+  useEffect(() => {
+    if (!statusMessage) return;
+    setToast({ id: Date.now(), icon: status === "error" ? "warning" : "check_circle", message: statusMessage, position: status === "archived" || status === "restored" ? "top-center" : "bottom-right" });
+  }, [status, noticeId, statusMessage]);
+
   function handleSelect(id: string) {
     const isDeselecting = selectedId === id;
     setSelectedId(isDeselecting ? null : id);
@@ -109,7 +114,7 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
         icon: "check_circle",
         message: (
           <>
-            Templat <strong>{sopCase.title}</strong> berhasil disalin.
+            Templat <strong>{sopCase.title}</strong> berhasil disalin ke clipboard.
           </>
         ),
       });
@@ -138,11 +143,7 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
           </button>}
         </div>}
       </div>
-      {statusMessage && (
-        <p role="status" className={status === "error" ? "mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" : "mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"}>{statusMessage}</p>
-      )}
-
-      <div className="mb-4 flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm focus-within:ring-2 focus-within:ring-[#0056B3]/40">
+<div className="mb-4 flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm focus-within:ring-2 focus-within:ring-[#0056B3]/40">
         <Icon name="search" className="ml-2 text-[22px] text-[#727784]" />
         <input
           type="text"
@@ -279,7 +280,7 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
       )}
 
       {toast && (
-        <Toast key={toast.id} icon={toast.icon} onClose={closeToast}>
+        <Toast key={toast.id} icon={toast.icon} position={toast.position} onClose={closeToast}>
           {toast.message}
         </Toast>
       )}

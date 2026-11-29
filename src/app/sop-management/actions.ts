@@ -184,7 +184,8 @@ async function setSopCaseArchived(formData: FormData, isArchived: boolean): Prom
 
   revalidatePath("/sop-directory");
   revalidatePath("/sop-management");
-  redirect(isArchived ? "/sop-directory?status=archived" : "/sop-directory?status=restored");
+  const noticeId = Date.now().toString();
+  redirect(isArchived ? `/sop-directory?status=archived&notice=${noticeId}` : `/sop-directory?status=restored&notice=${noticeId}`);
 }
 
 export async function archiveSopCase(formData: FormData): Promise<void> {
@@ -230,4 +231,3 @@ export async function deleteArchivedSopCase(formData: FormData): Promise<void> {
   revalidatePath("/sop-management");
   redirect(`/sop-directory/${encodeURIComponent(id)}/history?deleted=1`);
 }
-

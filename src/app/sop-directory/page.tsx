@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Direktori SOP - GUIDEBOOK ADMINDUK",
 };
 
-export default async function SopDirectoryPage({ searchParams }: { searchParams?: Promise<{ status?: string; view?: string }> }) {
+export default async function SopDirectoryPage({ searchParams }: { searchParams?: Promise<{ status?: string; view?: string; notice?: string }> }) {
   const session = await auth();
   const access = session?.user ? await getSopAccess(Number(session.user.id)) : null;
   const params = searchParams ? await searchParams : {};
@@ -28,6 +28,7 @@ export default async function SopDirectoryPage({ searchParams }: { searchParams?
         canManage={access?.canManage ?? false}
         showArchived={showArchived}
         status={params.status}
+        noticeId={params.notice}
         {...calendar}
       />
     </AppLayout>

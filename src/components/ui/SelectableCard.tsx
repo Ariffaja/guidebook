@@ -3,7 +3,7 @@ import Icon from "./Icon";
 type SelectableCardProps = {
   icon: string;
   title: string;
-  description: string;
+  description?: string;
   /** Tag kecil di samping judul (contoh: "SKPWNI"). */
   tag?: string;
   /** Baris ringkasan di bagian bawah kartu (opsional). */
@@ -85,13 +85,15 @@ export default function SelectableCard({
           )}
         </span>
 
-        <span
-          className={`block text-sm leading-relaxed transition-colors ${
-            selected ? "text-white/80" : "text-[#424752]"
-          }`}
-        >
-          {description}
-        </span>
+        {description && (
+          <span
+            className={`block text-sm leading-relaxed transition-colors ${
+              selected ? "text-white/80" : "text-[#424752]"
+            }`}
+          >
+            {description}
+          </span>
+        )}
       </span>
 
       {footer && (

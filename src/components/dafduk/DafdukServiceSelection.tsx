@@ -31,12 +31,10 @@ export default function DafdukServiceSelection() {
             icon={service.icon}
             title={service.title}
             tag={service.tag}
-            description={service.description}
             footer={service.footer}
             idleLabel="Pilih Layanan"
             selected={false}
             onSelect={() => selectService(service.key)}
-            className="min-h-[300px]"
           />
         ))}
       </div>

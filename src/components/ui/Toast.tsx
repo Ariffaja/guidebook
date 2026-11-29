@@ -5,6 +5,7 @@ import Icon from "./Icon";
 
 type ToastProps = {
   icon: string;
+  position?: "top-center" | "bottom-right";
   children: ReactNode;
   /** Harus stabil (useCallback) agar timer tidak diulang. */
   onClose: () => void;
@@ -15,7 +16,7 @@ type ToastProps = {
  * tampil 2,5 detik, memudar 0,3 detik, lalu memanggil onClose.
  * Render dengan `key` unik supaya setiap notifikasi baru memulai timer dari awal.
  */
-export default function Toast({ icon, children, onClose }: ToastProps) {
+export default function Toast({ icon, children, onClose, position = "bottom-right" }: ToastProps) {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function Toast({ icon, children, onClose }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg bg-[#2d3133] px-5 py-3.5 text-[#eff1f3] shadow-xl transition-opacity duration-300 ${
+      className={`fixed z-50 flex items-center gap-3 rounded-lg bg-[#2d3133] px-5 py-3.5 text-[#eff1f3] shadow-xl transition-opacity duration-300 ${position === "top-center" ? "left-1/2 top-6 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 justify-center" : "bottom-6 right-6 max-w-[calc(100%-2rem)]"} ${
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
