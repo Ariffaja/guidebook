@@ -3,11 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import Icon from "@/components/ui/Icon";
 
 export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,15 +78,26 @@ export default function LoginPage() {
               <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#15213a]">
                 Kata sandi
               </label>
-              <input
-                id="password"
-                type="password"
-                name="password"
-                placeholder="Masukkan kata sandi"
-                autoComplete="current-password"
-                required
-                className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder="Masukkan kata sandi"
+                  autoComplete="current-password"
+                  required
+                  className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-[#4269ff]"
+                >
+                  <Icon name={showPassword ? "visibility_off" : "visibility"} className="text-[20px]" />
+                </button>
+              </div>
             </div>
 
             {error && (

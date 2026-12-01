@@ -66,7 +66,7 @@ export default function InternAccountImport() {
           <li className="rounded-lg bg-[#f5f8ff] p-3"><strong className="block text-[#191c1e]">2. Unggah dan tinjau</strong>Periksa format data serta email duplikat.</li>
           <li className="rounded-lg bg-[#f5f8ff] p-3"><strong className="block text-[#191c1e]">3. Konfirmasi impor</strong>Role seluruh akun menjadi MAGANG.</li>
         </ol>
-        <a href="/account-management/template" className="mb-5 inline-flex items-center gap-2 rounded-lg border border-[#9bb8dc] bg-white px-4 py-2.5 text-sm font-semibold text-[#0056B3] shadow-sm hover:bg-[#edf4ff]"><Icon name="download" />Unduh Templat Excel</a>
+        <a href="/account-management/template" download className="mb-5 inline-flex items-center gap-2 rounded-lg border border-[#9bb8dc] bg-white px-4 py-2.5 text-sm font-semibold text-[#0056B3] shadow-sm hover:bg-[#edf4ff]"><Icon name="download" />Unduh Templat Excel</a>
 
         <form onSubmit={handlePreview} className="flex flex-col gap-3 border-t border-[#eceef0] pt-5 sm:flex-row sm:items-end">
           <label className="flex-1 text-sm font-semibold text-[#424752]">File Excel (.xlsx)
