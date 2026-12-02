@@ -96,9 +96,14 @@ export default function DeathVerificationCard({
         name={`death-image-${doc.id}`}
         label="Lampiran fisik"
         value={selection.image}
-        options={deathImageOptions}
+        options={deathImageOptions.map((option) =>
+          option.value === "buram" && doc.blurredLabel
+            ? { ...option, label: doc.blurredLabel }
+            : option,
+        )}
         onChange={(image) => onChange({ image })}
       />
+      {doc.note && <p className="mt-2 text-xs leading-relaxed text-[#59616d]">{doc.note}</p>}
     </section>
   );
 }

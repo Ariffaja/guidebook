@@ -8,6 +8,12 @@ function options(clear: string, repair: string, invalid: string) {
   ];
 }
 
+function ktpOptions(invalid: string) {
+  return options("Nomor NIK terbaca jelas", "Nomor NIK buram / tidak terbaca", invalid);
+}
+
+const ktpBlurredIssue = "Nomor NIK buram atau tidak terbaca.";
+
 /** Enam berkas wajib untuk skenario pencatatan kelahiran NIK Bayi Dewasa. */
 export const adultBirthRequiredDocuments: VerificationDocument[] = [
   {
@@ -28,11 +34,8 @@ export const adultBirthRequiredDocuments: VerificationDocument[] = [
     title: "KTP Pemohon",
     shortTitle: "KTP Pemohon",
     checklistLabel: "KTP Pemohon",
-    imageOptions: options(
-      "KTP jelas, utuh, dan data terbaca",
-      "Foto KTP buram / terpotong / data tidak terbaca",
-      "KTP salah / rusak / data tidak sesuai",
-    ),
+    imageOptions: ktpOptions("KTP salah / rusak / data tidak sesuai"),
+    blurredIssue: ktpBlurredIssue,
   },
   {
     id: 3,
@@ -40,11 +43,8 @@ export const adultBirthRequiredDocuments: VerificationDocument[] = [
     title: "KTP Saksi",
     shortTitle: "KTP Saksi",
     checklistLabel: "KTP Saksi",
-    imageOptions: options(
-      "KTP saksi jelas, utuh, dan data terbaca",
-      "Foto KTP saksi buram / terpotong / data tidak terbaca",
-      "KTP salah / rusak / data tidak sesuai",
-    ),
+    imageOptions: ktpOptions("KTP saksi salah / rusak / data tidak sesuai"),
+    blurredIssue: ktpBlurredIssue,
   },
   {
     id: 4,

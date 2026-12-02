@@ -5,14 +5,13 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import Icon from "@/components/ui/Icon";
 import Toast from "@/components/ui/Toast";
 import BirthVerificationCard from "./BirthVerificationCard";
-import BirthParentClassificationCard from "./BirthParentClassificationCard";
 import BirthVerificationResultPanel from "./BirthVerificationResultPanel";
 import {
   adultBirthMarriageDocument,
   adultBirthRequiredDocuments,
 } from "./adultBirthVerificationData";
 import type { DocumentSelection, VerificationDocument } from "./birthVerificationData";
-import { evaluateAll, type BirthParentClassification } from "./birthVerificationLogic";
+import { evaluateAll } from "./birthVerificationLogic";
 
 type AdultBirthVerificationStepProps = {
   onBackToService: () => void;
@@ -37,7 +36,7 @@ function MarriageDocumentQuestion({
         Apakah pemohon melampirkan akta nikah?
       </legend>
       <p className="mb-3 text-xs leading-relaxed text-[#59616d]">
-        Enam berkas utama tetap wajib. Pilih “Ya” bila akta/kutipan nikah dilampirkan agar kotak pemeriksaannya dan klasifikasi tanggal ditampilkan.
+        Enam berkas utama tetap wajib. Pilih “Ya” bila akta/kutipan nikah dilampirkan agar kotak pemeriksaan akta ditampilkan.
       </p>
       <div className="flex flex-wrap gap-3">
         {([
@@ -83,7 +82,6 @@ export default function AdultBirthVerificationStep({
     6: emptySelection(),
     7: emptySelection(),
   });
-  const [parentClassification, setParentClassification] = useState<BirthParentClassification | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
 
@@ -101,7 +99,6 @@ export default function AdultBirthVerificationStep({
 
   function updateMarriageAnswer(answer: Exclude<MarriageDocumentAnswer, null>) {
     setMarriageAnswer(answer);
-    setParentClassification(null);
     if (answer === "tidak") {
       setSelections((current) => ({ ...current, [adultBirthMarriageDocument.id]: emptySelection() }));
     }
@@ -133,7 +130,7 @@ export default function AdultBirthVerificationStep({
         </p>
         <h1 className="text-[22px] font-bold tracking-tight text-[#191c1e]">Verifikasi Berkas Kelahiran Dewasa</h1>
         <p className="mt-1 max-w-3xl text-[12px] text-[#424752]">
-          Periksa enam berkas wajib. Kotak akta nikah dan klasifikasi status anak hanya muncul bila pemohon melampirkan akta/kutipan nikah.
+          Periksa enam berkas wajib. Kotak pemeriksaan akta nikah hanya muncul bila pemohon melampirkannya.
         </p>
         <span className="mt-2 inline-flex rounded-full bg-[#ffdbcc] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#351000]">
           Kelahiran Terlambat · NIK Bayi Dewasa
@@ -141,13 +138,6 @@ export default function AdultBirthVerificationStep({
       </div>
 
       <MarriageDocumentQuestion value={marriageAnswer} onChange={updateMarriageAnswer} />
-
-      {marriageAnswer === "ya" && (
-        <BirthParentClassificationCard
-          subjectLabel="pemohon"
-          onClassificationChange={setParentClassification}
-        />
-      )}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.9fr)]">
         <div className="flex flex-col gap-4">
@@ -175,12 +165,9 @@ export default function AdultBirthVerificationStep({
           <BirthVerificationResultPanel
             documents={documents}
             evaluation={evaluation}
-            parentClassification={parentClassification}
-            requireParentClassification={marriageAnswer !== "tidak"}
+            isChecklistReady={marriageAnswer !== null}
             serviceName="NIK Bayi Dewasa"
-            pendingRequirementMessage={marriageAnswer === "ya"
-              ? "Lengkapi klasifikasi status anak pada kotak di atas sebelum menyatakan berkas siap."
-              : "Tentukan terlebih dahulu apakah pemohon melampirkan akta nikah."}
+            pendingChecklistMessage="Tentukan terlebih dahulu apakah pemohon melampirkan akta nikah."
             onCopy={handleCopy}
           />
         </aside>

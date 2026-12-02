@@ -13,6 +13,8 @@ export type VerificationDocument = {
   /** Label pada checklist panel hasil. */
   checklistLabel: string;
   imageOptions: ConditionOption<ImageCondition>[];
+  /** Arahan khusus jika kondisi lampiran dipilih sebagai buram. */
+  blurredIssue?: string;
 };
 
 /** Satu pilihan lampiran fisik per dokumen. Nilai "" berarti belum diperiksa. */
@@ -27,6 +29,16 @@ function imageOptions(jelas: string, buram: string, salahUnggah: string): Condit
     { value: "salah_unggah", label: salahUnggah },
   ];
 }
+
+function ktpOptions(salahUnggah: string): ConditionOption<ImageCondition>[] {
+  return imageOptions(
+    "Nomor NIK terbaca jelas",
+    "Nomor NIK buram / tidak terbaca",
+    salahUnggah,
+  );
+}
+
+const ktpBlurredIssue = "Nomor NIK buram atau tidak terbaca.";
 
 export const birthVerificationDocuments: VerificationDocument[] = [
   {
@@ -47,11 +59,8 @@ export const birthVerificationDocuments: VerificationDocument[] = [
     title: "KTP Pemohon",
     shortTitle: "KTP Pemohon",
     checklistLabel: "KTP Pemohon",
-    imageOptions: imageOptions(
-      "e-KTP Asli Jelas & Hologram Terbaca",
-      "Foto Gelap / Teks NIK Buram",
-      "Lampiran Bukan KTP Pemohon",
-    ),
+    imageOptions: ktpOptions("Lampiran bukan KTP Pemohon"),
+    blurredIssue: ktpBlurredIssue,
   },
   {
     id: 3,
@@ -71,11 +80,8 @@ export const birthVerificationDocuments: VerificationDocument[] = [
     title: "KTP Ayah",
     shortTitle: "KTP Ayah",
     checklistLabel: "KTP Ayah",
-    imageOptions: imageOptions(
-      "Foto e-KTP Ayah Jelas & Asli",
-      "Foto KTP Silau / Tidak Terbaca",
-      "Lampiran Keliru / Tertukar KTP Ibu",
-    ),
+    imageOptions: ktpOptions("Lampiran keliru / tertukar KTP Ibu"),
+    blurredIssue: ktpBlurredIssue,
   },
   {
     id: 5,
@@ -83,11 +89,8 @@ export const birthVerificationDocuments: VerificationDocument[] = [
     title: "KTP Ibu",
     shortTitle: "KTP Ibu",
     checklistLabel: "KTP Ibu",
-    imageOptions: imageOptions(
-      "e-KTP Ibu Asli & Seluruh Data Terbaca",
-      "Foto KTP Miring & Buram",
-      "Bukan Dokumen Identitas Ibu",
-    ),
+    imageOptions: ktpOptions("Bukan dokumen identitas Ibu"),
+    blurredIssue: ktpBlurredIssue,
   },
   {
     id: 6,
@@ -95,11 +98,8 @@ export const birthVerificationDocuments: VerificationDocument[] = [
     title: "KTP Saksi",
     shortTitle: "KTP Saksi",
     checklistLabel: "KTP Saksi",
-    imageOptions: imageOptions(
-      "e-KTP Saksi Asli Jelas & Terlampir Lengkap",
-      "Foto KTP Saksi Terpotong / Resolusi Rendah",
-      "Lampiran Saksi Hilang / Bukan KTP",
-    ),
+    imageOptions: ktpOptions("Lampiran saksi hilang / bukan KTP"),
+    blurredIssue: ktpBlurredIssue,
   },
   {
     id: 7,

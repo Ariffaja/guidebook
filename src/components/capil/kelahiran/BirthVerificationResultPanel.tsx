@@ -2,7 +2,6 @@ import Icon from "@/components/ui/Icon";
 import type { VerificationDocument } from "./birthVerificationData";
 import {
   buildDirective,
-  type BirthParentClassification,
   type DocumentResult,
   type Evaluation,
   type OverallStatus,
@@ -69,10 +68,9 @@ const sectionLabel = "text-[9px] font-bold uppercase tracking-[1.3px] text-[#657
 type BirthVerificationResultPanelProps = {
   documents: VerificationDocument[];
   evaluation: Evaluation;
-  parentClassification: BirthParentClassification | null;
-  requireParentClassification?: boolean;
+  isChecklistReady?: boolean;
   serviceName?: string;
-  pendingRequirementMessage?: string;
+  pendingChecklistMessage?: string;
   onCopy: (text: string) => void;
 };
 
@@ -80,25 +78,24 @@ type BirthVerificationResultPanelProps = {
 export default function BirthVerificationResultPanel({
   documents,
   evaluation,
-  parentClassification,
-  requireParentClassification = true,
+  isChecklistReady = true,
   serviceName = "NIK Bayi Kecil",
-  pendingRequirementMessage = "Lengkapi klasifikasi status anak pada kotak di atas sebelum menyatakan berkas siap.",
+  pendingChecklistMessage = "Lengkapi seluruh pilihan pemeriksaan sebelum menyatakan berkas siap.",
   onCopy,
 }: BirthVerificationResultPanelProps) {
-  const needsClassification = requireParentClassification && !parentClassification;
-  const status = evaluation.status === "siap" && needsClassification ? "menunggu" : evaluation.status;
+  const needsChecklistAnswer = !isChecklistReady;
+  const status = evaluation.status === "siap" && needsChecklistAnswer ? "menunggu" : evaluation.status;
   const baseConfig = statusConfig[status];
   const config = status === "siap"
     ? { ...baseConfig, desc: `Seluruh ${evaluation.totalCount} dokumen telah memenuhi kriteria pemeriksaan awal dan dapat ditindaklanjuti operator sesuai prosedur yang berlaku.` }
     : baseConfig;
-  const directive = status === "menunggu" && evaluation.status === "siap" && needsClassification
-    ? pendingRequirementMessage
+  const directive = status === "menunggu" && evaluation.status === "siap" && needsChecklistAnswer
+    ? pendingChecklistMessage
     : buildDirective(evaluation, serviceName);
   const remaining = evaluation.totalCount - evaluation.completedCount;
   const description =
-    status === "menunggu" && evaluation.status === "siap" && needsClassification
-      ? pendingRequirementMessage
+    status === "menunggu" && evaluation.status === "siap" && needsChecklistAnswer
+      ? pendingChecklistMessage
       : status === "menunggu" && evaluation.completedCount > 0
         ? `Lengkapi ${remaining} berkas tersisa untuk menentukan status validasi akhir.`
       : config.desc;

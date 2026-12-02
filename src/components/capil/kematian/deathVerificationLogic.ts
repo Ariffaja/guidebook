@@ -58,7 +58,7 @@ export function evaluateAll(
     if (result === "tolak") {
       tolakIssues.push(`${title} (lampiran fisik salah unggah, rusak, atau tidak valid)`);
     } else if (result === "perbaikan") {
-      perbaikanIssues.push(`${title} (lampiran fisik buram atau tidak terbaca)`);
+      perbaikanIssues.push(`${title} (${documents[index].blurredIssue ?? "lampiran fisik buram atau tidak terbaca"})`);
     }
   });
 

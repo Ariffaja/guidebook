@@ -10,6 +10,12 @@ export type DeathVerificationDocument = {
   title: string;
   /** Label ringkas pada checklist panel hasil. */
   checklistLabel: string;
+  /** Label kondisi lampiran buram yang spesifik untuk dokumen ini. */
+  blurredLabel?: string;
+  /** Penjelasan bagian dokumen yang wajib terbaca. */
+  note?: string;
+  /** Pesan perbaikan khusus jika lampiran buram. */
+  blurredIssue?: string;
 };
 
 /** Satu pilihan lampiran fisik per dokumen. Nilai "" berarti belum diperiksa. */
@@ -25,10 +31,34 @@ export const deathImageOptions: ConditionOption<DeathImageCondition>[] = [
 ];
 
 export const deathVerificationDocuments: DeathVerificationDocument[] = [
-  { id: 1, icon: "badge", title: "KTP Jenazah", checklistLabel: "KTP Jenazah" },
+  {
+    id: 1,
+    icon: "badge",
+    title: "KTP Jenazah",
+    checklistLabel: "KTP Jenazah",
+    blurredLabel: "Nomor NIK buram / tidak terbaca",
+    note: "Pemeriksaan berfokus pada nomor NIK. Foto, alamat, atau bagian lain yang buram tetap dapat diterima selama NIK terbaca.",
+    blurredIssue: "Nomor NIK buram atau tidak terbaca",
+  },
   { id: 2, icon: "family_restroom", title: "KK Jenazah", checklistLabel: "KK Jenazah" },
-  { id: 3, icon: "person_check", title: "KTP Saksi 1", checklistLabel: "KTP Saksi 1" },
-  { id: 4, icon: "person_check", title: "KTP Saksi 2", checklistLabel: "KTP Saksi 2" },
+  {
+    id: 3,
+    icon: "person_check",
+    title: "KTP Saksi 1",
+    checklistLabel: "KTP Saksi 1",
+    blurredLabel: "Nomor NIK buram / tidak terbaca",
+    note: "Pemeriksaan berfokus pada nomor NIK. Foto, alamat, atau bagian lain yang buram tetap dapat diterima selama NIK terbaca.",
+    blurredIssue: "Nomor NIK buram atau tidak terbaca",
+  },
+  {
+    id: 4,
+    icon: "person_check",
+    title: "KTP Saksi 2",
+    checklistLabel: "KTP Saksi 2",
+    blurredLabel: "Nomor NIK buram / tidak terbaca",
+    note: "Pemeriksaan berfokus pada nomor NIK. Foto, alamat, atau bagian lain yang buram tetap dapat diterima selama NIK terbaca.",
+    blurredIssue: "Nomor NIK buram atau tidak terbaca",
+  },
   { id: 5, icon: "assignment_ind", title: "Pelapor", checklistLabel: "Pelapor" },
   {
     id: 6,
