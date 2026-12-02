@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 
 export default function LoginPage() {
@@ -115,11 +114,6 @@ export default function LoginPage() {
               {isSubmitting ? "Memproses..." : "Masuk"}
             </button>
           </form>
-          <div className="mt-4 text-right">
-            <Link href="/forgot-password" className="text-sm font-medium text-[#4269ff] hover:text-[#3158ec] hover:underline">
-              Lupa kata sandi?
-            </Link>
-          </div>
         </div>
       </section>
     </main>
