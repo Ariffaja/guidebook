@@ -100,6 +100,12 @@ export default function LoginPage() {
               </div>
             </div>
 
+            <div className="-mt-2 text-right">
+              <a href="/forgot-password" className="text-sm font-medium text-[#3158ec] hover:underline">
+                Lupa kata sandi?
+              </a>
+            </div>
+
             {error && (
               <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 {error}

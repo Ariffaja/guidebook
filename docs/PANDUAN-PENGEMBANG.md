@@ -20,7 +20,7 @@ Teknologi utama:
 Prasyarat: Node.js/npm yang sesuai dengan Next.js 16 dan server MySQL yang dapat diakses.
 
 1. Pasang dependensi: `npm install`.
-2. Buat `.env` lokal. Isi `DATABASE_URL` dengan alamat koneksi MySQL dan `AUTH_SECRET` dengan secret acak untuk NextAuth. Jangan memasukkan nilai rahasia ke Git, dokumentasi, atau prompt AI.
+2. Buat `.env` lokal. Isi `DATABASE_URL` dengan alamat koneksi MySQL, `AUTH_SECRET` dengan secret acak untuk NextAuth, `APP_URL` dengan URL lokal (`http://localhost:3000`), serta `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, dan `BREVO_SENDER_NAME` untuk email transaksional. Jangan memasukkan nilai rahasia ke Git, dokumentasi, atau prompt AI.
 3. Buat/generasikan Prisma Client: `npx prisma generate`.
 4. Terapkan migrasi: `npx prisma migrate deploy`.
 5. Siapkan role awal: `npm run db:seed`.
@@ -35,7 +35,7 @@ Skema Prisma berada di `prisma/schema.prisma`; konfigurasi koneksi Prisma ada di
 
 ### Navigasi dan profil
 
-- Login memakai email dan kata sandi; akun nonaktif ditolak.
+- Login memakai email dan kata sandi; akun nonaktif ditolak. Tautan lupa kata sandi mengirim tautan sekali pakai lewat Brevo API; token disimpan dalam bentuk hash dan kedaluwarsa setelah 30 menit.
 - Kerangka halaman memiliki navigasi desktop dan menu geser untuk layar kecil, profil, logout, pilihan tema gelap/terang tersimpan di browser, dan ubah kata sandi sendiri.
 - Halaman yang memakai `AppLayout` memeriksa sesi aktif. Server actions dan halaman pengelolaan juga memeriksa izin pada server.
 - Menu admin hanya ditampilkan untuk role `ADMIN`; izin penting tidak hanya bergantung pada menu yang terlihat.
@@ -117,6 +117,7 @@ Riwayat SOP diatur server-side dengan izin yang sama seperti pengelolaan SOP. Lo
 - `layout.tsx`, `globals.css`, `favicon.ico` — kerangka HTML global, gaya, ikon.
 - `page.tsx` — beranda.
 - `login/page.tsx` — login.
+- `forgot-password/page.tsx`, `reset-password/page.tsx` — permintaan tautan reset dan formulir sandi baru.
 - `dafduk/page.tsx`, `dafduk/[service]/page.tsx` — daftar dan halaman layanan Dafduk.
 - `dafduk/[service]/klasifikasi/[region]/page.tsx` — alur klasifikasi Pindah Keluar.
 - `dafduk/[service]/finalisasi/page.tsx` — placeholder tahap finalisasi.
@@ -126,6 +127,7 @@ Riwayat SOP diatur server-side dengan izin yang sama seperti pengelolaan SOP. Lo
 - `account-management/page.tsx`, `account-management/actions.ts`, `account-management/new/page.tsx`, `account-management/[id]/edit/page.tsx`, `account-management/import/page.tsx`, `account-management/template/route.ts` — manajemen akun, impor, dan unduhan templat.
 - `admin/page.tsx`, `tentang/page.tsx` — pengalihan admin dan informasi aplikasi.
 - `api/auth/[...nextauth]/route.ts` — handler route NextAuth.
+- `api/auth/forgot-password/route.ts`, `api/auth/reset-password/route.ts` — penerbitan token reset satu kali dan pembaruan kata sandi.
 
 ### `src/components/` — tampilan dan alur UI
 
@@ -143,6 +145,7 @@ Riwayat SOP diatur server-side dengan izin yang sama seperti pengelolaan SOP. Lo
 ### `src/lib/`, `src/types/`, dan database
 
 - `src/lib/prisma.ts` — Prisma Client bersama.
+- `src/lib/brevo.ts` — pengiriman email reset sandi melalui Brevo API.
 - `src/lib/sopCases.ts` — baca kasus, impor data awal lama sekali, pemetaan record.
 - `src/lib/sopAudit.ts` — pembuatan log audit dan perbandingan nilai SOP lama/baru.
 - `src/lib/sopAccess.ts` — hak akses SOP mentor/admin/magang dan pemetaan divisi.
@@ -185,7 +188,7 @@ Perintah yang tersedia untuk pemeriksaan manual: `npm run lint` dan `npm run bui
 - Kategori kelahiran bayi dewasa belum mempunyai alur verifikasi tersambung.
 - Kalender libur tidak memiliki UI; pemeliharaan tiap tahun harus dilakukan terencana dari sumber resmi.
 - Kalender yang belum lengkap menyebabkan token tenggat menampilkan pesan ketersediaan kalender.
-- Tidak ada audit log untuk perubahan akun/SOP dan tidak ada undangan atau reset sandi melalui email.
+- Belum ada undangan akun melalui email. Reset kata sandi mandiri memakai Brevo API dan memerlukan `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, serta `APP_URL` di environment server.
 - Manajemen akun tidak menghapus akun permanen. SOP yang sudah diarsipkan dapat dipulihkan atau dihapus permanen oleh pengelola dengan izin pada divisinya.
 - Dokumen sprint `docs/sop-management-sprint.md` dan `docs/account-management-sprint.md` adalah catatan checkpoint historis; status di tabelnya mungkin tertinggal dari fitur saat ini. Gunakan kode dan panduan ini untuk kondisi implementasi terbaru.
 - Pastikan `DATABASE_URL` menunjuk database yang benar sebelum menjalankan migrasi, seed, atau skrip admin.
