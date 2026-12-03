@@ -1,6 +1,6 @@
 export type DeathCategoryKey =
-  | "ktp-el-lama"
-  | "ktp-el-modern";
+  | "meninggal-rumah-desa"
+  | "meninggal-rumah-sakit";
 
 export type DeathCategory = {
   key: DeathCategoryKey;
@@ -8,26 +8,26 @@ export type DeathCategory = {
   badge: string;
   title: string;
   description: string;
-  /** Menandai kategori utama yang ditonjolkan dengan border biru (KTP-el). */
+  /** Menandai kategori utama yang ditonjolkan dengan border biru. */
   featured?: boolean;
 };
 
 export const deathCategories: DeathCategory[] = [
   {
-    key: "ktp-el-modern",
-    icon: "contactless",
-    badge: "Biometrik",
-    title: "KTP-el",
+    key: "meninggal-rumah-desa",
+    icon: "home",
+    badge: "Rumah / Desa",
+    title: "Meninggal di Rumah/Desa",
     description:
-      "Pencatatan kematian bagi pemegang KTP elektronik modern terintegrasi IKD dan biometrik digital.",
+      "Panduan pencatatan kematian bagi jenazah yang meninggal di rumah atau wilayah desa/kelurahan.",
     featured: true,
   },
   {
-    key: "ktp-el-lama",
-    icon: "badge",
-    badge: "Standar",
-    title: "KTP Lama",
+    key: "meninggal-rumah-sakit",
+    icon: "local_hospital",
+    badge: "Rumah Sakit",
+    title: "Meninggal di Rumah Sakit",
     description:
-      "Pencatatan jenazah dengan dokumen KTP elektronik model lama yang belum terintegrasi chip mutakhir.",
+      "Panduan pencatatan kematian bagi jenazah yang meninggal di rumah sakit.",
   },
 ];

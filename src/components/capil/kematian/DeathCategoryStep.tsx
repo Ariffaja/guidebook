@@ -1,11 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import Icon from "@/components/ui/Icon";
 import PageIntro from "@/components/ui/PageIntro";
 import StepNavigation from "@/components/ui/StepNavigation";
-import Toast from "@/components/ui/Toast";
 import { deathCategories, type DeathCategoryKey } from "./categories";
 
 type DeathCategoryStepProps = {
@@ -14,37 +12,11 @@ type DeathCategoryStepProps = {
   onOpenVerification: (key: DeathCategoryKey) => void;
 };
 
-type ToastState = { id: number; icon: string; message: ReactNode };
-
-/** Kategori yang sudah memiliki halaman Verifikasi Berkas (sesuai HTML sumber). */
-const verificationAvailable: DeathCategoryKey[] = ["ktp-el-modern"];
-
 /**
  * Tahap 2 Capil: pilih kategori kematian.
- * Hanya kategori KTP-el yang membuka Verifikasi Berkas; kategori lain menampilkan Toast
- * karena desain dan prosedurnya belum tersedia di sumber.
+ * Kedua kategori memakai alur verifikasi berkas yang sama untuk sementara.
  */
 export default function DeathCategoryStep({ onBack, onOpenVerification }: DeathCategoryStepProps) {
-  const [toast, setToast] = useState<ToastState | null>(null);
-  const toastId = useRef(0);
-  const closeToast = useCallback(() => setToast(null), []);
-
-  function handleOpen(key: DeathCategoryKey, title: string) {
-    if (verificationAvailable.includes(key)) {
-      onOpenVerification(key);
-      return;
-    }
-    setToast({
-      id: ++toastId.current,
-      icon: "info",
-      message: (
-        <>
-          Fitur verifikasi berkas untuk kategori <strong>{title}</strong> belum tersedia.
-        </>
-      ),
-    });
-  }
-
   return (
     <div className="flex w-full flex-col">
       <Breadcrumb
@@ -67,7 +39,7 @@ export default function DeathCategoryStep({ onBack, onOpenVerification }: DeathC
           <button
             type="button"
             key={category.key}
-            onClick={() => handleOpen(category.key, category.title)}
+            onClick={() => onOpenVerification(category.key)}
             className="group relative flex h-full w-full cursor-pointer flex-col justify-between rounded-lg border-2 border-[#dfe3e8] bg-white p-6 text-left shadow-sm transition-all duration-200 hover:z-10 hover:-translate-y-1 hover:scale-[1.01] hover:border-[#0056B3] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056B3]"
           >
             <span className="block">
@@ -101,11 +73,6 @@ export default function DeathCategoryStep({ onBack, onOpenVerification }: DeathC
 
       <StepNavigation back={{ label: "Kembali ke Pilih Layanan", onClick: onBack }} />
 
-      {toast && (
-        <Toast key={toast.id} icon={toast.icon} onClose={closeToast}>
-          {toast.message}
-        </Toast>
-      )}
     </div>
   );
 }

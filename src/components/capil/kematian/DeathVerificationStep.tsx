@@ -13,7 +13,7 @@ import {
 import { evaluateAll } from "./deathVerificationLogic";
 
 type DeathVerificationStepProps = {
-  /** Judul kategori terpilih untuk breadcrumb (contoh: "KTP-el"). */
+  /** Judul kategori terpilih untuk breadcrumb. */
   categoryTitle: string;
   onBackToService: () => void;
   onBackToCategory: () => void;
@@ -101,7 +101,7 @@ export default function DeathVerificationStep({
           className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] font-medium text-[#424752] transition-colors hover:bg-[#e6e8ea] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056B3]"
         >
           <Icon name="arrow_back" className="text-[18px]" />
-          <span>Kembali ke Kategori KTP-el</span>
+          <span>Kembali ke Pilih Kategori</span>
         </button>
       </div>
 
