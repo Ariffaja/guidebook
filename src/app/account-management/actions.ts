@@ -101,7 +101,11 @@ export async function updateAccount(id: number, _previous: AccountFormState, for
     if (error instanceof Error && error.message === "ACCOUNT_NOT_FOUND") return { error: "Akun tidak ditemukan." };
     if (error instanceof Error && error.message === "SELF_ROLE_CHANGE") return { error: "Kamu tidak dapat mengubah role akun admin yang sedang digunakan." };
     if (error instanceof Error && error.message === "LAST_ACTIVE_ADMIN") return { error: "Role admin aktif terakhir tidak dapat diubah. Tambahkan admin lain terlebih dahulu." };
-    return { error: "Email mungkin sudah digunakan akun lain. Periksa kembali lalu coba lagi." };
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      return { error: "Email sudah digunakan akun lain. Gunakan email yang berbeda." };
+    }
+    console.error("Gagal memperbarui akun:", error);
+    return { error: "Perubahan akun gagal disimpan. Periksa terminal server untuk detail penyebabnya." };
   }
   revalidateAccountPages();
   redirect("/account-management?status=updated");
