@@ -87,7 +87,7 @@ export default function AdminDashboard({ stats, activities, recentAccounts, ment
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,0.9fr)]">
         <section data-dashboard-reveal className="overflow-hidden rounded-xl border border-[#dfe5ed] bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-[#e8ebef] px-5 py-4">
-            <div><h2 className="font-semibold text-[#191c1e]">Aktivitas SOP terbaru</h2><p className="mt-0.5 text-xs text-[#727784]">Perubahan dokumentasi yang tercatat</p></div>
+            <div><h2 className="font-semibold text-[#191c1e]">Aktivitas SOP terbaru</h2></div>
             <Link href="/admin/sop-history" className="text-sm font-semibold text-[#0056B3] hover:text-[#003F87]">Lihat riwayat</Link>
           </div>
           {activities.length > 0 ? <ul className="divide-y divide-[#eceef0]">

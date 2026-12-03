@@ -10,15 +10,49 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loginFailed, setLoginFailed] = useState(false);
+  const [emailInvalid, setEmailInvalid] = useState(false);
+  const [emailShake, setEmailShake] = useState(false);
+
+  function showEmailError(message: string) {
+    setError(message);
+    setEmailInvalid(true);
+    setEmailShake(false);
+    window.requestAnimationFrame(() => setEmailShake(true));
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setIsSubmitting(true);
+    setLoginFailed(false);
+    setEmailInvalid(false);
+    setEmailShake(false);
 
     const formData = new FormData(event.currentTarget);
-    const email = formData.get("email");
-    const password = formData.get("password");
+    const email = String(formData.get("email") ?? "").trim();
+    const [localPart, domain, ...extraParts] = email.split("@");
+    const domainPattern = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+    if (!email.includes("@")) {
+      showEmailError("Format email belum benar: tambahkan tanda @, misalnya nama@domain.com.");
+      return;
+    }
+    if (!localPart || !domain || extraParts.length > 0 || /\s/.test(email)) {
+      showEmailError("Format email belum benar: periksa bagian sebelum dan sesudah tanda @.");
+      return;
+    }
+    if (!domainPattern.test(domain) || (domain.split(".").at(-1)?.length ?? 0) < 2) {
+      showEmailError("Domain email belum benar: periksa nama domain dan akhirannya, misalnya .com atau .id.");
+      return;
+    }
+
+    const password = String(formData.get("password") ?? "");
+    if (!password) {
+      setError("Masukkan kata sandi.");
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       const result = await signIn("credentials", {
@@ -27,14 +61,18 @@ export default function LoginPage() {
         redirect: false,
       });
 
-      if (result?.ok) {
+      // With redirect disabled, NextAuth may respond HTTP 200 while its callback
+      // URL still contains an authentication error (for example CredentialsSignin).
+      if (result?.ok && !result.error) {
         router.push("/");
         return;
       }
 
-      setError("Email atau kata sandi salah");
+      setError("Email atau kata sandi salah. Periksa kembali lalu coba lagi.");
+      setLoginFailed(true);
     } catch {
-      setError("Email atau kata sandi salah");
+      setError("Email atau kata sandi salah. Periksa kembali lalu coba lagi.");
+      setLoginFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -58,7 +96,7 @@ export default function LoginPage() {
             Login
           </h1>
 
-          <form className="space-y-5" onSubmit={handleSubmit}>
+          <form noValidate className="space-y-5" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#15213a]">
                 Email
@@ -70,7 +108,14 @@ export default function LoginPage() {
                 placeholder="Masukkan email"
                 autoComplete="username"
                 required
-                className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"
+                aria-invalid={emailInvalid}
+                onChange={() => {
+                  setError("");
+                  setEmailInvalid(false);
+                  setEmailShake(false);
+                  setLoginFailed(false);
+                }}
+                className={`h-12 w-full rounded-lg border bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 ${emailInvalid ? `border-red-500 ring-2 ring-red-500/20 focus:border-red-600 focus:ring-red-500/20 ${emailShake ? "animate-login-shake" : ""}` : "border-slate-200 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"}`}
               />
             </div>
 
@@ -78,7 +123,7 @@ export default function LoginPage() {
               <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#15213a]">
                 Kata sandi
               </label>
-              <div className="relative">
+              <div className={`relative rounded-lg ${loginFailed ? "animate-login-shake" : ""}`}>
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -86,7 +131,12 @@ export default function LoginPage() {
                   placeholder="Masukkan kata sandi"
                   autoComplete="current-password"
                   required
-                  className="h-12 w-full rounded-lg border border-slate-200 bg-white px-4 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"
+                  aria-invalid={loginFailed}
+                  onChange={() => {
+                    setLoginFailed(false);
+                    setError("");
+                  }}
+                  className={`h-12 w-full rounded-lg border bg-white px-4 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 ${loginFailed ? "border-red-500 ring-2 ring-red-500/20 focus:border-red-600 focus:ring-red-500/20" : "border-slate-200 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"}`}
                 />
                 <button
                   type="button"
