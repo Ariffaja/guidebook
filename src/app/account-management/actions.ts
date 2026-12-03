@@ -96,7 +96,7 @@ export async function updateAccount(id: number, _previous: AccountFormState, for
           data: parsed.data.sopDivisions.map((division) => ({ userId: id, division })),
         });
       }
-    }, { isolationLevel: "Serializable" });
+    });
   } catch (error) {
     if (error instanceof Error && error.message === "ACCOUNT_NOT_FOUND") return { error: "Akun tidak ditemukan." };
     if (error instanceof Error && error.message === "SELF_ROLE_CHANGE") return { error: "Kamu tidak dapat mengubah role akun admin yang sedang digunakan." };
@@ -127,7 +127,7 @@ export async function toggleAccountStatus(formData: FormData): Promise<void> {
       }
       await tx.user.update({ where: { id }, data: { isActive: !account.isActive } });
       return "ok";
-    }, { isolationLevel: "Serializable" });
+    });
   } catch {
     redirect("/account-management?status=error");
   }
@@ -224,7 +224,7 @@ export async function importInternAccounts(
       createdCount += created.count;
     }
     return { created: createdCount, skipped: inputRows.length - createdCount };
-  }, { isolationLevel: "Serializable" });
+  });
 
   revalidateAccountPages();
   return result;
