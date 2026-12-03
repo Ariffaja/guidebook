@@ -12,13 +12,27 @@ export default function ResetPasswordForm({ token }: { token: string }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [passwordTooShort, setPasswordTooShort] = useState(false);
+  const [confirmationMismatch, setConfirmationMismatch] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
+    setPasswordTooShort(false);
+    setConfirmationMismatch(false);
+
+    if (password.length < 8) {
+      setError("Sandi minimal 8 karakter");
+      window.requestAnimationFrame(() => setPasswordTooShort(true));
+      document.getElementById("password")?.focus();
+      return;
+    }
+
     if (password !== confirmation) {
-      setError("Konfirmasi kata sandi belum sama.");
+      setError("Sandi tidak cocok");
+      window.requestAnimationFrame(() => setConfirmationMismatch(true));
+      document.getElementById("confirmation")?.focus();
       return;
     }
 
@@ -55,11 +69,11 @@ export default function ResetPasswordForm({ token }: { token: string }) {
             Tautan reset tidak lengkap. Minta tautan baru dari halaman lupa kata sandi.
           </p>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-slate-800">Kata sandi baru</label>
               <div className="relative mt-2">
-                <input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={72} value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-4 pr-12 text-sm outline-none focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15" />
+                <input id="password" type={showPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={72} value={password} aria-invalid={passwordTooShort} onChange={(event) => { setPassword(event.target.value); setPasswordTooShort(false); setConfirmationMismatch(false); setError(""); }} className={`h-12 w-full rounded-lg border px-4 pr-12 text-sm outline-none ${passwordTooShort ? "animate-login-shake border-red-500 ring-2 ring-red-500/20 focus:border-red-600 focus:ring-red-500/20" : "border-slate-300 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"}`} />
                 <button type="button" aria-label={showPassword ? "Sembunyikan kata sandi baru" : "Tampilkan kata sandi baru"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-[#4269ff]">
                   <Icon name={showPassword ? "visibility_off" : "visibility"} className="text-[20px]" />
                 </button>
@@ -68,7 +82,7 @@ export default function ResetPasswordForm({ token }: { token: string }) {
             <div>
               <label htmlFor="confirmation" className="block text-sm font-medium text-slate-800">Ulangi kata sandi baru</label>
               <div className="relative mt-2">
-                <input id="confirmation" type={showConfirmation ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={72} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-4 pr-12 text-sm outline-none focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15" />
+                <input id="confirmation" type={showConfirmation ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={72} value={confirmation} aria-invalid={confirmationMismatch} onChange={(event) => { setConfirmation(event.target.value); setConfirmationMismatch(false); setPasswordTooShort(false); setError(""); }} className={`h-12 w-full rounded-lg border px-4 pr-12 text-sm outline-none ${confirmationMismatch ? "animate-login-shake border-red-500 ring-2 ring-red-500/20 focus:border-red-600 focus:ring-red-500/20" : "border-slate-300 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"}`} />
                 <button type="button" aria-label={showConfirmation ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"} aria-pressed={showConfirmation} onClick={() => setShowConfirmation((visible) => !visible)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-[#4269ff]">
                   <Icon name={showConfirmation ? "visibility_off" : "visibility"} className="text-[20px]" />
                 </button>
