@@ -24,18 +24,18 @@ model Role {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(100)
-  email     String   @unique @db.VarChar(191)
-  password  String   @db.VarChar(255)
-  roleId    Int
-  isActive  Boolean  @default(true)
-  role      Role     @relation(fields: [roleId], references: [id])
-  sopDivisions UserSopDivision[]
-  sopAuditLogs SopAuditLog[]
+  id                 Int                 @id @default(autoincrement())
+  name               String              @db.VarChar(100)
+  email              String              @unique @db.VarChar(191)
+  password           String              @db.VarChar(255)
+  roleId             Int
+  isActive           Boolean             @default(true)
+  role               Role                @relation(fields: [roleId], references: [id])
+  sopDivisions       UserSopDivision[]
+  sopAuditLogs       SopAuditLog[]
   passwordResetToken PasswordResetToken?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 }
 
 model PasswordResetToken {
@@ -113,6 +113,33 @@ model SopAuditLog {
 model SopDataMigration {
   key         String   @id @db.VarChar(100)
   completedAt DateTime @default(now())
+}
+
+model CapilDeathScenarioConfig {
+  key                  String   @id @db.VarChar(64)
+  opening              String   @db.Text
+  closing              String   @db.Text
+  documentTitles       Json
+  conditionsByDocument Json
+  version              Int      @default(1)
+  updatedAt            DateTime @updatedAt
+
+  @@map("CapilDeathScenarioConfig")
+}
+
+model CapilDeathScenarioAuditLog {
+  id          String   @id @db.VarChar(64)
+  scenarioKey String   @db.VarChar(64)
+  actorUserId Int?
+  actorName   String   @db.VarChar(100)
+  actorEmail  String   @db.VarChar(191)
+  beforeState Json
+  afterState  Json
+  createdAt   DateTime @default(now())
+
+  @@index([scenarioKey, createdAt])
+  @@index([actorUserId])
+  @@map("CapilDeathScenarioAuditLog")
 }
 
 model HolidayCalendar {

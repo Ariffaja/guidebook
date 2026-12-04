@@ -1,5 +1,5 @@
 import Icon from "@/components/ui/Icon";
-import type { DeathVerificationDocument } from "./deathVerificationData";
+import type { DeathScenarioConfig, DeathVerificationDocument } from "./deathVerificationData";
 import {
   TOTAL_DEATH_DOCUMENTS,
   buildDirective,
@@ -8,10 +8,7 @@ import {
   type DeathOverallStatus,
 } from "./deathVerificationLogic";
 
-const statusConfig: Record<
-  DeathOverallStatus,
-  { icon: string; badge: string; box: string; headline: string; description: string }
-> = {
+const statusConfig: Record<DeathOverallStatus, { icon: string; badge: string; box: string; headline: string; description: string }> = {
   menunggu: {
     icon: "info",
     badge: "bg-[#eceef0] text-[#424752]",
@@ -19,21 +16,21 @@ const statusConfig: Record<
     headline: "MENUNGGU PILIHAN",
     description: "Pilih kondisi lampiran fisik untuk menentukan hasil pemeriksaan.",
   },
-  siap: {
+  VALID: {
     icon: "check_circle",
     badge: "bg-[#90efef] text-[#006e6e]",
     box: "bg-[#e4f8f6]",
     headline: "SIAP DIVERIFIKASI",
     description: "Seluruh berkas memenuhi kriteria pemeriksaan awal.",
   },
-  btl: {
+  BTL: {
     icon: "pending_actions",
     badge: "bg-[#ffdbcc] text-[#722b00]",
     box: "bg-[#fff5ef]",
     headline: "BERKAS TIDAK LENGKAP (BTL)",
     description: "Terdapat berkas yang perlu diperbaiki atau dilengkapi.",
   },
-  tdp: {
+  TDP: {
     icon: "cancel",
     badge: "bg-[#ffdad6] text-[#93000a]",
     box: "bg-[#fff1f0]",
@@ -47,9 +44,9 @@ const checklistConfig: Record<
   { icon: string; iconClass: string; label: string; labelClass: string }
 > = {
   pending: { icon: "radio_button_unchecked", iconClass: "text-[#727784]", label: "Menunggu", labelClass: "text-[#424752]" },
-  valid: { icon: "check_circle", iconClass: "text-[#006a6a]", label: "Sesuai", labelClass: "font-semibold text-[#006a6a]" },
-  tolak: { icon: "cancel", iconClass: "text-[#ba1a1a]", label: "Tolak", labelClass: "font-semibold text-[#ba1a1a]" },
-  perbaikan: { icon: "pending", iconClass: "text-[#722b00]", label: "BTL", labelClass: "font-semibold text-[#722b00]" },
+  VALID: { icon: "check_circle", iconClass: "text-[#006a6a]", label: "Valid", labelClass: "font-semibold text-[#006a6a]" },
+  TDP: { icon: "cancel", iconClass: "text-[#ba1a1a]", label: "TDP", labelClass: "font-semibold text-[#ba1a1a]" },
+  BTL: { icon: "pending", iconClass: "text-[#722b00]", label: "BTL", labelClass: "font-semibold text-[#722b00]" },
 };
 
 const sectionLabel = "text-[10px] font-bold uppercase tracking-wider text-[#657181]";
@@ -57,6 +54,7 @@ const sectionLabel = "text-[10px] font-bold uppercase tracking-wider text-[#6571
 type DeathVerificationResultPanelProps = {
   documents: DeathVerificationDocument[];
   evaluation: DeathEvaluation;
+  scenarioConfig: DeathScenarioConfig;
   onCopy: (text: string) => void;
 };
 
@@ -64,10 +62,11 @@ type DeathVerificationResultPanelProps = {
 export default function DeathVerificationResultPanel({
   documents,
   evaluation,
+  scenarioConfig,
   onCopy,
 }: DeathVerificationResultPanelProps) {
   const config = statusConfig[evaluation.status];
-  const directive = buildDirective(evaluation);
+  const directive = buildDirective(evaluation, documents, scenarioConfig);
 
   return (
     <aside className="xl:sticky xl:top-20">

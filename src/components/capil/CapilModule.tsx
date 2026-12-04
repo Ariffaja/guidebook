@@ -9,6 +9,7 @@ import DeathVerificationStep from "./kematian/DeathVerificationStep";
 import ServiceStep from "./ServiceStep";
 import type { CapilServiceKey } from "./services";
 import { deathCategories, type DeathCategoryKey } from "./kematian/categories";
+import type { DeathScenarioConfig } from "./kematian/deathVerificationData";
 
 type CapilView =
   | "layanan"
@@ -19,7 +20,7 @@ type CapilView =
   | "verifikasi-bayi-dewasa";
 
 /** Pemegang state modul Capil: pilihan layanan, kategori, dan tahap yang tampil. */
-export default function CapilModule() {
+export default function CapilModule({ deathScenarioConfig, deathScenarioAuditLogs, canManageDeathConditions }: { deathScenarioConfig: DeathScenarioConfig; deathScenarioAuditLogs: { actorName: string; actorEmail: string; dateLabel: string; summary: string }[]; canManageDeathConditions: boolean }) {
   const [view, setView] = useState<CapilView>("layanan");
   const [deathCategory, setDeathCategory] = useState<DeathCategoryKey | null>(null);
 
@@ -58,6 +59,9 @@ export default function CapilModule() {
       {view === "verifikasi-kematian" && deathCategory && (
         <DeathVerificationStep
           categoryTitle={deathCategoryTitle}
+          scenarioConfig={deathScenarioConfig}
+          auditLogs={deathScenarioAuditLogs}
+          canManageConditions={canManageDeathConditions}
           onBackToService={() => goTo("layanan")}
           onBackToCategory={() => goTo("kategori-kematian")}
         />

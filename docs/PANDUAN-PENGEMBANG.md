@@ -50,7 +50,7 @@ Skema Prisma berada di `prisma/schema.prisma`; konfigurasi koneksi Prisma ada di
 
 ### Capil — Pencatatan Sipil
 
-- Alur Kematian menyediakan dua kategori: Meninggal di Rumah/Desa dan Meninggal di Rumah Sakit. Untuk sementara, keduanya memakai alur verifikasi enam dokumen yang sama, dimulai dengan Surat Keterangan Kematian. Operator memilih kondisi lampiran fisik (jelas, buram, atau salah unggah/rusak); tidak ada pemeriksaan teks/input PLAVON terpisah. Untuk dokumen KTP, penilaian keterbacaan difokuskan pada nomor NIK. Hasil valid, BTL, atau TDP dihitung dari pilihan lampiran.
+- Alur Kematian menyediakan kategori Meninggal di Rumah/Desa dan Meninggal di Rumah Sakit; keduanya memakai alur verifikasi enam dokumen yang sama. Urutannya dimulai dengan Surat Keterangan Kematian. Daftar dokumen awal tetap berada di `src/components/capil/kematian/deathVerificationData.ts`; mentor/admin divisi Capil memakai tombol “Edit Kondisi Lampiran Kematian” pada halaman verifikasi `/capil` untuk mengubah judul, kondisi, status Valid/BTL/TDP, dan arahan langsung di kartu dokumen. Editor menjelaskan template tiga bagian: pembuka dan penutup bersama, sementara isi dirangkai dari kondisi BTL/TDP sebagai daftar bernomor. Status akhir memakai prioritas TDP, lalu BTL, kemudian Valid. Perubahan dicatat di `CapilDeathScenarioAuditLog`. Tabel konfigurasi dibuat oleh migrasi `20261204120000_add_capil_death_scenario_config`; setelah menarik perubahan, jalankan `npx prisma migrate deploy` dan `npx prisma generate` pada database lokal yang dituju.
 - Alur Kelahiran menyediakan kategori NIK bayi kecil (umur ≤ 18 tahun) dan kelahiran terlambat untuk penduduk dewasa. Checklist bayi kecil mencakup tujuh dokumen, termasuk Kutipan/Akta Nikah, dan tiap dokumen memiliki tiga kondisi lampiran fisik.
 - Verifikasi NIK Bayi Dewasa mewajibkan enam berkas: KK pemohon, KTP pemohon, KTP saksi, SPTJM Kebenaran Data Kelahiran, SPTJM Kebenaran Data Urutan Saudara Kandung, dan SPTJM Kebenaran sebagai Pasangan Suami Istri. Sistem bertanya apakah pemohon melampirkan akta nikah; jika “Ya”, kotak pemeriksaan akta ikut ditampilkan. Aturan evaluasi berada di `kelahiran/birthVerificationLogic.ts`; data dokumen dewasa berada di `kelahiran/adultBirthVerificationData.ts`.
 - `CapilModule` mengatur perpindahan langkah di sisi browser untuk verifikasi NIK Bayi Kecil dan NIK Bayi Dewasa.
@@ -165,6 +165,7 @@ Riwayat SOP diatur server-side dengan izin yang sama seperti pengelolaan SOP. Lo
 - `Role` dan `User`: akun, hash kata sandi, role, status aktif.
 - `UserSopDivision`: relasi banyak-ke-banyak sederhana untuk divisi SOP mentor.
 - `SopCase`: kategori/jenis kasus, judul, klasifikasi, deskripsi, templat, kata kunci, durasi tenggat, urutan, status arsip.
+- `CapilDeathScenarioConfig` dan `CapilDeathScenarioAuditLog`: pembuka/penutup dan kondisi lampiran kematian yang dapat diatur mentor/admin divisi Capil, beserta snapshot riwayat perubahan.
 - `SopDataMigration`: penanda bahwa impor satu kali data SOP statis telah dijalankan.
 - `HolidayCalendar` dan `NationalHoliday`: tahun, sumber, kelengkapan kalender, dan tanggal hari libur.
 
