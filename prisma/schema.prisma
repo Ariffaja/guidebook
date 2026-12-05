@@ -161,3 +161,27 @@ model NationalHoliday {
 
   @@index([year])
 }
+model DafdukScenarioConfig {
+  key                  String   @id @db.VarChar(64)
+  opening              String   @db.Text
+  closing              String   @db.Text
+  documentTitles       Json
+  conditionsByDocument Json
+  version              Int      @default(1)
+  updatedAt            DateTime @updatedAt
+  @@map("DafdukScenarioConfig")
+}
+
+model DafdukScenarioAuditLog {
+  id          String   @id @db.VarChar(64)
+  scenarioKey String   @db.VarChar(64)
+  actorUserId Int?
+  actorName   String   @db.VarChar(100)
+  actorEmail  String   @db.VarChar(191)
+  beforeState Json
+  afterState  Json
+  createdAt   DateTime @default(now())
+  @@index([scenarioKey, createdAt])
+  @@index([actorUserId])
+  @@map("DafdukScenarioAuditLog")
+}
