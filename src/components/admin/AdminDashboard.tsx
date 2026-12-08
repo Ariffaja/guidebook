@@ -56,12 +56,6 @@ function MetricCard({ title, value, detail, icon, tone }: { title: string; value
 }
 
 export default function AdminDashboard({ stats, activities, recentAccounts, mentorsWithoutDivision }: AdminDashboardProps) {
-  const warnings = [
-    ...(mentorsWithoutDivision > 0 ? [`${mentorsWithoutDivision} akun mentor belum memiliki divisi SOP.`] : []),
-    ...(stats.dafdukSops === 0 ? ["Belum ada SOP aktif pada divisi Dafduk."] : []),
-    ...(stats.capilSops === 0 ? ["Belum ada SOP aktif pada divisi Capil."] : []),
-  ];
-
   const quickActions = [
     { href: "/account-management/new", label: "Tambah akun", icon: "person_add" },
     { href: "/account-management/import", label: "Impor peserta magang", icon: "upload" },
@@ -121,9 +115,6 @@ export default function AdminDashboard({ stats, activities, recentAccounts, ment
         </section>
       </div>
 
-      <section data-dashboard-reveal className={`mt-5 rounded-xl border p-5 shadow-sm ${warnings.length ? "border-amber-200 bg-amber-50" : "border-[#dfe5ed] bg-white"}`}>
-        <div className="flex items-start gap-3"><Icon name={warnings.length ? "warning" : "task_alt"} className={`text-[21px] ${warnings.length ? "text-amber-700" : "text-emerald-700"}`} /><div><h2 className="font-semibold text-[#191c1e]">Peringatan admin</h2>{warnings.length ? <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-amber-900">{warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul> : <p className="mt-1 text-sm text-[#59616d]">Tidak ada hal yang perlu ditindaklanjuti saat ini.</p>}</div></div>
-      </section>
     </div>
     </DashboardScrollEffects>
   );

@@ -87,12 +87,12 @@ export default function Header({ pageLabel, user }: HeaderProps) {
         : user?.role ?? "PENGGUNA";
 
   return (
-    <header className="app-header fixed left-0 right-0 top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-md sm:px-8 lg:left-[19rem]">
+    <header className="app-header sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-md sm:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <MobileNav isAdmin={user?.role === "ADMIN"} isMentor={user?.role === "MENTOR"} mentorCategories={user?.mentorCategories} />
 
         <span className="truncate text-base font-semibold text-slate-800 sm:text-lg">
-          Guidebook: PLAVON ke SIAK
+          GuBook
         </span>
 
         <Icon

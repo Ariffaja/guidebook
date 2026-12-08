@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { archiveSopCase, deleteArchivedSopCase, restoreSopCase } from "@/app/sop-management/actions";
 import Icon from "@/components/ui/Icon";
@@ -30,6 +31,7 @@ const CASES_PER_PAGE = 5;
 
 export default function SopDirectory({ cases, holidays, completeYears, allowedCategories = ["dafduk", "capil"], canManage = false, showArchived = false, status, noticeId }: { cases: SopCase[]; holidays: string[]; completeYears: number[]; allowedCategories?: SopCategory[]; canManage?: boolean; showArchived?: boolean; status?: string; noticeId?: string }) {
   const router = useRouter();
+  const [isMounted, setIsMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [caseType, setCaseType] = useState<CaseTypeFilter>("all");
@@ -37,6 +39,8 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<{ sopCase: SopCase; action: ArchiveAction } | null>(null);
+
+  useEffect(() => setIsMounted(true), []);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -263,7 +267,7 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
         </div>
       </div>
 
-      {archiveTarget && (
+      {archiveTarget && isMounted && createPortal((
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setArchiveTarget(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="archive-case-title" className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <div className="flex items-start gap-3">
@@ -277,7 +281,7 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
             </form>
           </section>
         </div>
-      )}
+      ), document.body)}
 
       {toast && (
         <Toast key={toast.id} icon={toast.icon} position={toast.position} onClose={closeToast}>

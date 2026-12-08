@@ -3,7 +3,7 @@ import "./globals.css";
 import PageTransition from "@/components/ui/PageTransition";
 
 export const metadata: Metadata = {
-  title: "GUIDEBOOK ADMINDUK - Disdukcapil Sidoarjo",
+  title: "GuBook - Disdukcapil Sidoarjo",
   description:
     "Panduan operasional internal alur PLAVON ke SIAK untuk operator Dinas Kependudukan dan Pencatatan Sipil Kabupaten Sidoarjo.",
 };

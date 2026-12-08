@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import Icon from "@/components/ui/Icon";
+import LogoutButton from "@/components/auth/LogoutButton";
 
 type SidebarProps = {
   /** Mode menu geser (tablet/ponsel): selalu tampil saat dirender oleh MobileNav. */
@@ -140,7 +141,7 @@ export default function Sidebar({ drawer = false, onNavigate, isAdmin = false, i
 
   return (
     <aside
-      className={`fixed bottom-2 left-2 top-2 z-50 h-auto w-72 flex-col justify-between overflow-hidden rounded-xl border-r border-slate-200/80 bg-white shadow-sm ${
+      className={`${drawer ? "fixed bottom-2 left-2 top-2 h-auto" : "sticky top-2 h-[calc(100vh-1rem)] self-start"} z-50 w-72 flex-col justify-between overflow-hidden rounded-xl border-r border-slate-200/80 bg-white shadow-sm ${
         drawer ? "flex" : "hidden lg:flex"
       }`}
     >
@@ -151,14 +152,9 @@ export default function Sidebar({ drawer = false, onNavigate, isAdmin = false, i
           onClick={onNavigate}
           className="flex h-16 items-center gap-3 border-b border-slate-100 px-6"
         >
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#003F87] text-white shadow-sm">
-            <Icon name="hub" className="text-[20px]" />
-          </div>
+          <img src="/login-logo.png" alt="Logo GuBook" className="h-10 w-10 flex-shrink-0 object-contain" />
           <div className="flex flex-col">
-            <span className="text-sm font-semibold leading-tight text-slate-900">SIAK Guide</span>
-            <span className="text-[11px] font-normal leading-tight text-slate-500">
-              Sistem Integrasi PLAVON
-            </span>
+            <span className="text-sm font-semibold leading-tight text-slate-900">GuBook</span>
           </div>
         </Link>
 
@@ -175,7 +171,9 @@ export default function Sidebar({ drawer = false, onNavigate, isAdmin = false, i
           />
         )}
       </div>
-
+      <div className="shrink-0 bg-white">
+        <LogoutButton />
+      </div>
     </aside>
   );
 }

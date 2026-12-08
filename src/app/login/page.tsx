@@ -9,7 +9,6 @@ export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [loginFailed, setLoginFailed] = useState(false);
   const [emailInvalid, setEmailInvalid] = useState(false);
   const [emailShake, setEmailShake] = useState(false);
@@ -53,21 +52,12 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true);
-
     try {
-      const result = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
-
-      // With redirect disabled, NextAuth may respond HTTP 200 while its callback
-      // URL still contains an authentication error (for example CredentialsSignin).
+      const result = await signIn("credentials", { email, password, redirect: false });
       if (result?.ok && !result.error) {
         router.push("/");
         return;
       }
-
       setError("Email atau kata sandi salah. Periksa kembali lalu coba lagi.");
       setLoginFailed(true);
     } catch {
@@ -79,93 +69,65 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-slate-950 md:grid md:grid-cols-[56.4%_43.6%]">
-      <aside
-        aria-hidden="true"
-        className="relative min-h-[30vh] overflow-hidden bg-[#0d1b3b] md:min-h-screen"
+    <main
+      className="relative grid min-h-screen place-items-center overflow-hidden bg-[#0b1c29] bg-cover bg-center"
+      style={{ backgroundImage: "url(/login-background.jpg)" }}
+    >
+      <div aria-hidden="true" className="absolute inset-0 bg-[#071726]/25" />
+      <section
+        aria-label="Masuk ke GuBook"
+        className="relative z-10 flex aspect-[1.047] w-[min(640px,max(31.6vw,56.2vh))] flex-col items-center justify-center rounded-[24px] border border-white/30 bg-white/[0.08] px-[4%] shadow-[0_24px_80px_rgba(4,12,24,0.24)] backdrop-blur-xl"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(44,79,145,0.22),transparent_55%),linear-gradient(145deg,#0d1b3b_0%,#10234a_100%)]" />
-        <div className="absolute -left-28 -top-40 h-[28rem] w-[28rem] rounded-full border border-white/[0.035]" />
-        <div className="absolute -bottom-64 -right-20 h-[34rem] w-[34rem] rounded-full border border-white/[0.04]" />
-        {/* Panel ini disiapkan untuk logo dan nama aplikasi yang akan ditentukan nanti. */}
-      </aside>
-
-      <section className="flex min-h-[70vh] items-center justify-center px-6 py-12 sm:px-12 md:min-h-screen md:px-10 lg:px-16">
-        <div className="w-full max-w-[394px]">
-          <h1 className="mb-8 text-[2.35rem] font-semibold leading-tight tracking-[-0.04em] text-[#101d38] sm:text-[2.5rem]">
-            Login
+        <div className="w-full max-w-none" style={{ width: "100%" }}>
+          <img
+            src="/login-logo.png"
+            alt="Logo GuBook"
+            className="mx-auto block h-[max(96px,7vw,12vh)] w-[max(96px,7vw,12vh)] object-contain"
+          />
+          <h1 className="mt-[max(18px,1.7vw,3vh)] whitespace-nowrap text-center text-[max(28px,2.35vw,4.2vh)] font-normal leading-tight tracking-[-0.035em] text-white">
+            Selamat datang
           </h1>
 
-          <form noValidate className="space-y-5" onSubmit={handleSubmit}>
+          <form noValidate className="mt-[max(22px,1.9vw,3.3vh)] block w-full max-w-none" style={{ width: "100%" }} onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#15213a]">
-                Email
-              </label>
+              <label htmlFor="email" className="mb-1.5 block text-[max(10px,0.72vw,1.25vh)] font-medium text-white/85">Email</label>
               <input
                 id="email"
                 type="email"
                 name="email"
-                placeholder="Masukkan email"
+                placeholder="nama@email.com"
                 autoComplete="username"
                 required
                 aria-invalid={emailInvalid}
-                onChange={() => {
-                  setError("");
-                  setEmailInvalid(false);
-                  setEmailShake(false);
-                  setLoginFailed(false);
-                }}
-                className={`h-12 w-full rounded-lg border bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 ${emailInvalid ? `border-red-500 ring-2 ring-red-500/20 focus:border-red-600 focus:ring-red-500/20 ${emailShake ? "animate-login-shake" : ""}` : "border-slate-200 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"}`}
+                onChange={() => { setError(""); setEmailInvalid(false); setEmailShake(false); setLoginFailed(false); }}
+                className={`block h-[max(40px,3.2vw,5.8vh)] w-full max-w-none rounded-[13px] border bg-white/[0.09] px-3 text-[max(12px,0.9vw,1.6vh)] text-white outline-none transition placeholder:text-white/65 focus:bg-white/[0.13] ${emailInvalid ? `animate-login-shake border-red-300 ring-2 ring-red-400/30` : "border-white/25 focus:border-white/55"}`}
+                style={{ width: "100%" }}
               />
             </div>
 
-            <div>
-              <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#15213a]">
-                Kata sandi
-              </label>
-              <div className={`relative rounded-lg ${loginFailed ? "animate-login-shake" : ""}`}>
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  placeholder="Masukkan kata sandi"
-                  autoComplete="current-password"
-                  required
-                  aria-invalid={loginFailed}
-                  onChange={() => {
-                    setLoginFailed(false);
-                    setError("");
-                  }}
-                  className={`h-12 w-full rounded-lg border bg-white px-4 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 ${loginFailed ? "border-red-500 ring-2 ring-red-500/20 focus:border-red-600 focus:ring-red-500/20" : "border-slate-200 focus:border-[#4269ff] focus:ring-2 focus:ring-[#4269ff]/15"}`}
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-[#4269ff]"
-                >
-                  <Icon name={showPassword ? "visibility_off" : "visibility"} className="text-[20px]" />
-                </button>
-              </div>
+            <div className="mt-[max(12px,1vw,1.8vh)]">
+              <label htmlFor="password" className="mb-1.5 block text-[max(10px,0.72vw,1.25vh)] font-medium text-white/85">Kata sandi</label>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Masukkan kata sandi"
+                autoComplete="current-password"
+                required
+                aria-invalid={loginFailed}
+                onChange={() => { setLoginFailed(false); setError(""); }}
+                className={`block h-[max(40px,3.2vw,5.8vh)] w-full max-w-none rounded-[13px] border bg-white/[0.09] px-3 text-[max(12px,0.9vw,1.6vh)] text-white outline-none transition placeholder:text-white/65 focus:bg-white/[0.13] ${loginFailed ? "border-red-300 ring-2 ring-red-400/30" : "border-white/25 focus:border-white/55"} ${loginFailed ? "animate-login-shake" : ""}`}
+                style={{ width: "100%" }}
+              />
             </div>
 
-            <div className="-mt-2 text-right">
-              <a href="/forgot-password" className="text-sm font-medium text-[#3158ec] hover:underline">
-                Lupa kata sandi?
-              </a>
-            </div>
-
-            {error && (
-              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {error}
-              </p>
-            )}
+            {error && <p role="alert" className="mt-3 rounded-lg border border-red-200/50 bg-red-950/35 px-3 py-2 text-xs text-red-100">{error}</p>}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-1 h-12 w-full rounded-lg bg-[#4269ff] font-semibold text-white transition hover:bg-[#3158ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4269ff] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-[max(14px,1.1vw,2vh)] block h-[max(40px,3.2vw,5.8vh)] w-full max-w-none rounded-full bg-[#f4f8fb] text-[max(12px,0.9vw,1.6vh)] font-semibold text-[#263d50] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-65"
+              style={{ width: "100%" }}
             >
               {isSubmitting ? "Memproses..." : "Masuk"}
             </button>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import { toggleAccountStatus } from "@/app/account-management/actions";
@@ -13,12 +14,14 @@ type PageSize = 5 | 10 | "all";
 const roleLabels: Record<string, string> = { ADMIN: "Admin", MENTOR: "Mentor", MAGANG: "Magang" };
 
 export default function AccountManagement({ accounts, currentUserId, status, initialRole = "all" }: { accounts: AccountRow[]; currentUserId: number; status?: string; initialRole?: RoleFilter }) {
+  const [isMounted, setIsMounted] = useState(false);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<RoleFilter>(initialRole);
   const [state, setState] = useState<StatusFilter>("all");
   const [pageSize, setPageSize] = useState<PageSize>(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [pendingAccount, setPendingAccount] = useState<AccountRow | null>(null);
+  useEffect(() => setIsMounted(true), []);
   const visibleAccounts = useMemo(() => accounts.filter((account) => {
     const matchesText = `${account.name} ${account.email}`.toLowerCase().includes(query.trim().toLowerCase());
     return matchesText && (role === "all" || account.role === role) && (state === "all" || (state === "active" ? account.isActive : !account.isActive));
@@ -89,7 +92,7 @@ export default function AccountManagement({ accounts, currentUserId, status, ini
           </div>
         </nav>}
       </section>
-      {pendingAccount && (
+      {pendingAccount && isMounted && createPortal((
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/45 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPendingAccount(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="account-status-title" aria-describedby="account-status-description" className="w-full max-w-md rounded-xl border border-[#e0e3e5] bg-white p-6 shadow-2xl">
             <div className="flex items-start gap-3">
@@ -108,7 +111,7 @@ export default function AccountManagement({ accounts, currentUserId, status, ini
             </div>
           </section>
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 }
