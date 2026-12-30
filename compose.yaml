@@ -1,0 +1,17 @@
+services:
+  db:
+    image: mariadb:lts
+    container_name: gubook-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ganti-password-root
+      MARIADB_DATABASE: guidebook
+      MARIADB_USER: guidebook
+      MARIADB_PASSWORD: 123
+    ports:
+      - "3307:3306"
+    volumes:
+      - gubook_mariadb_data:/var/lib/mysql
+
+volumes:
+  gubook_mariadb_data:

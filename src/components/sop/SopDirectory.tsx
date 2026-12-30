@@ -46,6 +46,45 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
   const closeToast = useCallback(() => setToast(null), []);
   const detailRef = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<number | null>(null);
+  const [deleteHoldProgress, setDeleteHoldProgress] = useState(0);
+  const deleteHoldStartedAt = useRef<number | null>(null);
+  const deleteHoldInterval = useRef<number | null>(null);
+  const deleteHoldCompleted = useRef(false);
+  const deleteHoldForm = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => () => {
+    if (deleteHoldInterval.current !== null) window.clearInterval(deleteHoldInterval.current);
+  }, []);
+
+
+
+  function stopDeleteHold() {
+    if (deleteHoldInterval.current !== null) window.clearInterval(deleteHoldInterval.current);
+    deleteHoldInterval.current = null;
+    deleteHoldStartedAt.current = null;
+    if (!deleteHoldCompleted.current) setDeleteHoldProgress(0);
+  }
+
+  function startDeleteHold() {
+    if (deleteHoldInterval.current !== null) return;
+    deleteHoldCompleted.current = false;
+    deleteHoldStartedAt.current = performance.now();
+    setDeleteHoldProgress(0);
+    deleteHoldInterval.current = window.setInterval(() => {
+      const startedAt = deleteHoldStartedAt.current;
+      if (startedAt === null) return;
+      const progress = Math.min(100, ((performance.now() - startedAt) / 1500) * 100);
+      setDeleteHoldProgress(progress);
+      if (progress >= 100) {
+        window.clearInterval(deleteHoldInterval.current!);
+        deleteHoldInterval.current = null;
+        deleteHoldCompleted.current = true;
+        deleteHoldForm.current?.requestSubmit();
+      }
+    }, 16);
+  }
+
+
 
   const tokens = useMemo(() => tokenize(query), [query]);
   const categoryCounts = useMemo(() => countByCategory(cases), [cases]);
@@ -269,15 +308,16 @@ export default function SopDirectory({ cases, holidays, completeYears, allowedCa
 
       {archiveTarget && isMounted && createPortal((
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setArchiveTarget(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="archive-case-title" className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <div className="flex items-start gap-3">
+          <section role="dialog" aria-modal="true" aria-labelledby="archive-case-title" className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <button type="button" aria-label="Tutup konfirmasi" onClick={() => { stopDeleteHold(); setArchiveTarget(null); }} className="absolute right-4 top-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#59616d] hover:bg-[#f2f4f6]"><Icon name="close" className="text-[18px]" /></button>
+            <div className="flex items-start gap-3 pr-8">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${archiveTarget.action === "delete" ? "bg-red-50 text-red-700" : "bg-[#edf4ff] text-[#0056B3]"}`}><Icon name={archiveTarget.action === "delete" ? "delete" : archiveTarget.action === "restore" ? "unarchive" : "archive"} className="text-[20px]" /></span>
-              <div><h2 id="archive-case-title" className="text-lg font-semibold text-[#191c1e]">{archiveTarget.action === "delete" ? "Hapus SOP ini?" : archiveTarget.action === "restore" ? "Kembalikan SOP ini?" : "Arsipkan SOP ini?"}</h2><p className="mt-2 text-sm leading-relaxed text-[#424752]">{archiveTarget.action === "delete" ? <>SOP “{archiveTarget.sopCase.title}” beserta templatnya akan dihapus permanen. Data yang dihapus tidak dapat dipulihkan. Yakin ingin melanjutkan?</> : <>“{archiveTarget.sopCase.title}” {archiveTarget.action === "restore" ? "akan dikembalikan ke daftar SOP aktif." : "akan dipindahkan ke arsip dan tidak tampil untuk pengguna Magang."}</>}</p></div>
+              <div><h2 id="archive-case-title" className="text-lg font-semibold text-[#191c1e]">{archiveTarget.action === "delete" ? "Hapus SOP ini?" : archiveTarget.action === "restore" ? "Kembalikan SOP ini?" : "Arsipkan SOP ini?"}</h2><p className="mt-2 text-sm leading-relaxed text-[#424752]">{archiveTarget.action === "delete" ? <>SOP “{archiveTarget.sopCase.title}” beserta templatnya akan dihapus permanen. Data yang dihapus tidak dapat dipulihkan. Tahan tombol hapus sampai indikator penuh untuk melanjutkan.</> : <>“{archiveTarget.sopCase.title}” {archiveTarget.action === "restore" ? "akan dikembalikan ke daftar SOP aktif." : "akan dipindahkan ke arsip dan tidak tampil untuk pengguna Magang."}</>}</p></div>
             </div>
-            <form action={archiveTarget.action === "delete" ? deleteArchivedSopCase : archiveTarget.action === "restore" ? restoreSopCase : archiveSopCase} className="mt-6 flex justify-end gap-2">
+            <form ref={deleteHoldForm} action={archiveTarget.action === "delete" ? deleteArchivedSopCase : archiveTarget.action === "restore" ? restoreSopCase : archiveSopCase} className="mt-6 flex justify-center">
               <input type="hidden" name="id" value={archiveTarget.sopCase.id} />
-              <button type="button" onClick={() => setArchiveTarget(null)} className="rounded-lg border border-[#c2c6d4] px-4 py-2 text-sm font-medium text-[#424752] hover:bg-[#f2f4f6]">Batal</button>
-              <button type="submit" className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${archiveTarget.action === "delete" ? "bg-red-700 hover:bg-red-800" : "bg-[#0056B3] hover:bg-[#003F87]"}`}>{archiveTarget.action === "delete" ? "Hapus" : archiveTarget.action === "restore" ? "Kembalikan" : "Arsipkan"}</button>
+
+              {archiveTarget.action === "delete" ? <button type="button" aria-label={`Tahan untuk menghapus ${archiveTarget.sopCase.title}`} onPointerDown={(event) => { if (event.button === 0) startDeleteHold(); }} onPointerUp={stopDeleteHold} onPointerCancel={stopDeleteHold} onPointerLeave={stopDeleteHold} onBlur={stopDeleteHold} onKeyDown={(event) => { if ((event.key === " " || event.key === "Enter") && !event.repeat) { event.preventDefault(); startDeleteHold(); } }} onKeyUp={(event) => { if (event.key === " " || event.key === "Enter") { event.preventDefault(); stopDeleteHold(); } }} className="relative isolate flex h-10 w-full cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#e3e5e8] bg-[#f1f2f4] px-4 text-xs font-semibold text-[#8b3a45] touch-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"><span aria-hidden="true" className="absolute inset-y-0 left-0 bg-[#f0c7cd] transition-[width] duration-75" style={{ width: `${deleteHoldProgress}%` }} /><span className="relative z-10">Tahan untuk hapus</span></button> : <button type="submit" className="rounded-lg bg-[#0056B3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#003F87]">{archiveTarget.action === "restore" ? "Kembalikan" : "Arsipkan"}</button>}
             </form>
           </section>
         </div>

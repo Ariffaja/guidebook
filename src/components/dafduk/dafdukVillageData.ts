@@ -1,5 +1,14 @@
 export type DafdukConditionStatus = "VALID" | "BTL" | "TDP";
-export type DafdukDocumentKey = "kk" | "alamat";
+export type DafdukDocumentKey = "kk" | "alamat" | "akta" | "skpwni" | "ktp";
+export type DafdukVillageDocumentKey = "kk" | "alamat";
+export type DafdukDocumentDefinition = { key: DafdukDocumentKey; title: string; icon: string; optional?: boolean };
+export type DafdukScenarioConfig = {
+  opening: string;
+  closing: string;
+  documentTitles: Partial<Record<DafdukDocumentKey, string>>;
+  conditionsByDocument: Partial<Record<DafdukDocumentKey, DafdukCondition[]>>;
+  version: number;
+};
 export type DafdukCondition = {
   id: string;
   name: string;
@@ -12,12 +21,12 @@ export type DafdukCondition = {
 export type DafdukVillageConfig = {
   opening: string;
   closing: string;
-  documentTitles: Record<DafdukDocumentKey, string>;
-  conditionsByDocument: Record<DafdukDocumentKey, DafdukCondition[]>;
+  documentTitles: Record<DafdukVillageDocumentKey, string>;
+  conditionsByDocument: Record<DafdukVillageDocumentKey, DafdukCondition[]>;
   version: number;
 };
 export const DAFDUK_VILLAGE_KEY = "dafduk-dalam-desa";
-export const dafdukVillageDocuments: { key: DafdukDocumentKey; title: string; icon: string }[] = [
+export const dafdukVillageDocuments: { key: DafdukVillageDocumentKey; title: string; icon: string }[] = [
   { key: "kk", title: "Kartu Keluarga Pemohon", icon: "badge" },
   { key: "alamat", title: "Bukti Kepemilikan Rumah", icon: "home" },
 ];

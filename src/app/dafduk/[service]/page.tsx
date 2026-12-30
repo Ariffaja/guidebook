@@ -5,8 +5,12 @@ import AppLayout from "@/components/layout/AppLayout";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { dafdukServices } from "@/components/dafduk/services";
 import PindahKeluarClassification from "@/components/dafduk/PindahKeluarClassification";
-import DafdukPindahDatangVerification from "@/components/dafduk/DafdukPindahDatangVerification";
+import DafdukVillageDynamicVerification from "@/components/dafduk/DafdukVillageDynamicVerification";
 import { requireMentorDivision } from "@/lib/mentorAccess";
+import { auth } from "../../../../auth";
+import { getSopAccess } from "@/lib/sopAccess";
+import { getDafdukArrivalConfig } from "@/lib/dafdukVillageScenario";
+import { DAFDUK_ARRIVAL_KEY, dafdukArrivalDocuments } from "@/components/dafduk/dafdukArrivalData";
 
 type DafdukServicePageProps = {
   params: Promise<{ service: string }>;
@@ -25,11 +29,11 @@ export default async function DafdukServicePage({ params }: DafdukServicePagePro
   await requireMentorDivision("dafduk");
 
   if (service.key === "pindah-datang") {
-    return (
-      <AppLayout pageLabel="Pendaftaran Kependudukan">
-        <DafdukPindahDatangVerification />
-      </AppLayout>
-    );
+    const session = await auth();
+    const access = session?.user?.role === "MENTOR" ? await getSopAccess(Number(session.user.id)) : null;
+    const canManageConditions = session?.user?.role === "ADMIN" || Boolean(access?.categories.includes("dafduk"));
+    const config = await getDafdukArrivalConfig();
+    return <AppLayout pageLabel="Pendaftaran Kependudukan"><DafdukVillageDynamicVerification config={config} canManageConditions={canManageConditions} scenarioKey={DAFDUK_ARRIVAL_KEY} scenarioLabel="Pindah Datang" documents={dafdukArrivalDocuments} /></AppLayout>;
   }
 
   if (service.key === "pindah-keluar") {

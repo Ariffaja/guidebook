@@ -24,7 +24,7 @@ export default async function FinalisasiPage({
           items={[
             { label: "Pendaftaran Kependudukan" },
             { label: serviceTitle },
-            { label: "Finalisasi SIAK" },
+            { label: "Finaalisasi SIAK"},
           ]}
         />
         <section className="mx-auto mt-12 max-w-2xl rounded-xl border border-[#e0e3e5] bg-white p-8 text-center shadow-sm sm:p-12">
